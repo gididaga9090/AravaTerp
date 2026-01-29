@@ -1,0 +1,5 @@
+{
+  "name": " MarketGen AI Video Orchestrator 4",
+  "description": "A React 18+ platform for generating marketing videos using Gemini AI, orchestrating Google Photos and Shotstack assets with a PostgreSQL backend structure.",
+  "requestFramePermissions": []
+}

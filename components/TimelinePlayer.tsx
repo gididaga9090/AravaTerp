@@ -16,7 +16,7 @@ const MUSIC_SOURCES: Record<string, string> = {
 
 const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, active }) => {
   // Common container that mimics the app window
-  const Container = ({ children, stepTitle, stepNum }: { children: React.ReactNode, stepTitle: string, stepNum: string }) => (
+  const Container = ({ children, stepTitle, stepNum }: { children?: React.ReactNode, stepTitle: string, stepNum: string }) => (
     <div className="w-full h-full bg-gray-900 flex flex-col relative overflow-hidden font-sans border border-gray-700" dir="rtl">
       {/* App Header Bar Mockup */}
       <div className="h-12 bg-gray-950 border-b border-gray-800 flex items-center px-4 justify-between shrink-0">

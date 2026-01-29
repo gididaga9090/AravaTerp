@@ -16,7 +16,7 @@ export const useRenderStatus = (jobId: string | null): UseRenderStatusResult => 
   const [videoUrl, setVideoUrl] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   
-  const pollInterval = useRef<NodeJS.Timeout | null>(null);
+  const pollInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const retryCount = useRef(0);
   const MAX_RETRIES = 3;
 

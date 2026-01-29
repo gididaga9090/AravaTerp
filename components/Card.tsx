@@ -7,7 +7,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * ATOMIC UI: Card
- * A primitive container with consistent background and border logic.
+ * Adaptive background for Light/Dark modes.
  */
 export const Card: React.FC<CardProps> = ({ 
   children, 
@@ -19,9 +19,9 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div 
       className={`
-        bg-gray-900/50 backdrop-blur-sm rounded-xl overflow-hidden
-        ${bordered ? 'border border-gray-800' : ''}
-        ${hover ? 'transition-transform hover:-translate-y-1 hover:shadow-xl hover:border-gray-600 cursor-pointer' : ''}
+        bg-white dark:bg-gray-900/50 backdrop-blur-sm rounded-xl overflow-hidden
+        ${bordered ? 'border border-gray-200 dark:border-gray-800' : ''}
+        ${hover ? 'transition-all hover:-translate-y-1 hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-600 cursor-pointer' : 'shadow-sm dark:shadow-none'}
         ${className}
       `}
       {...props}

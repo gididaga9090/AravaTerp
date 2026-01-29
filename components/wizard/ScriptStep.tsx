@@ -53,7 +53,6 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
     setIsGeneratingScript(true);
     try {
       logSystemEvent('Script: Generating...', { ...meta, lang: settings.language });
-      // Pass the current language to the AI service
       const frames = await GoogleAIService.generateScript(
         meta.name, 
         meta.audience, 
@@ -62,7 +61,6 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
         settings.language || 'en-US'
       );
       
-      // Initialize frames with default styling
       const styledFrames = frames.map(f => ({
           ...f,
           styling: { ...DEFAULT_STYLING }
@@ -103,8 +101,6 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
       const newFrames = [...script.frames];
       let successCount = 0;
 
-      // Sequential Generation Loop
-      // We process frames one by one to avoid API rate limits and connection timeouts
       for (let i = 0; i < script.frames.length; i++) {
         const frame = script.frames[i];
         
@@ -118,10 +114,8 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
            successCount++;
         } catch (e) {
            console.error(`Failed to generate audio for frame ${i}`, e);
-           // We continue to the next frame even if one fails
         }
         
-        // Brief pause between requests
         await new Promise(r => setTimeout(r, 200));
       }
 
@@ -170,8 +164,8 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
     <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
       <motion.div variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
-           <h2 className="text-2xl font-bold text-white">{t.scriptTitle}</h2>
-           <p className="text-sm text-gray-400 mt-1">
+           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t.scriptTitle}</h2>
+           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
              {t.scriptDesc}
            </p>
         </div>
@@ -179,34 +173,34 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
 
       {/* Input Section */}
       <motion.div variants={slideUp} className="grid grid-cols-1 md:grid-cols-4 gap-6">
-         <div className="md:col-span-1 space-y-4 bg-gray-900/30 p-6 rounded-xl border border-gray-800 h-fit">
+         <div className="md:col-span-1 space-y-4 bg-white dark:bg-gray-900/30 p-6 rounded-xl border border-gray-200 dark:border-gray-800 h-fit shadow-sm dark:shadow-none">
              <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wider">{t.projName}</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">{t.projName}</label>
                 <input 
                     type="text"
                     value={meta.name}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => onMetaChange({ name: e.target.value })}
-                    className="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-white"
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-gray-900 dark:text-white"
                     placeholder={t.placeholderName}
                 />
              </div>
              <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wider">{t.targetAudience}</label>
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">{t.targetAudience}</label>
                 <input 
                     type="text"
                     value={meta.audience}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => onMetaChange({ audience: e.target.value })}
-                    className="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-white"
+                    className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-gray-900 dark:text-white"
                     placeholder={t.placeholderAudience}
                 />
              </div>
              <div className="grid grid-cols-2 gap-2">
                  <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wider">{t.tone}</label>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">{t.tone}</label>
                     <select 
                         value={meta.tone}
                         onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onMetaChange({ tone: e.target.value })}
-                        className="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-white"
+                        className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-gray-900 dark:text-white"
                     >
                         <option value="Exciting">{t.exciting}</option>
                         <option value="Professional">{t.professional}</option>
@@ -216,14 +210,14 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                     </select>
                  </div>
                  <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wider">{t.seconds}</label>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">{t.seconds}</label>
                     <input 
                         type="number"
                         min={5}
                         max={300}
                         value={meta.targetDuration || 30}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => onMetaChange({ targetDuration: parseInt(e.target.value) || 30 })}
-                        className="w-full bg-gray-950 border border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-white text-center"
+                        className="w-full bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg p-2.5 text-sm focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all text-gray-900 dark:text-white text-center"
                     />
                  </div>
              </div>
@@ -240,19 +234,19 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
 
              {/* Stats Footer */}
              {script.frames.length > 0 && (
-                 <div className="pt-4 border-t border-gray-800 space-y-4">
-                    <div className="text-xs text-gray-400 text-center">
-                        {t.totalDur}: <span className="text-white font-bold">{script.totalDuration}s</span>
+                 <div className="pt-4 border-t border-gray-200 dark:border-gray-800 space-y-4">
+                    <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                        {t.totalDur}: <span className="text-gray-900 dark:text-white font-bold">{script.totalDuration}s</span>
                     </div>
 
                     <div className="flex flex-col gap-2">
-                        <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider">{t.voiceAi}</label>
+                        <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t.voiceAi}</label>
                         <div className="flex flex-col gap-2">
                             <div className="flex gap-2">
                                 <select 
                                     value={voiceName}
                                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setVoiceName(e.target.value)}
-                                    className="bg-gray-950 border border-gray-700 text-xs text-white rounded px-2 py-2 flex-1 focus:ring-1 focus:ring-brand-500"
+                                    className="bg-gray-50 dark:bg-gray-950 border border-gray-300 dark:border-gray-700 text-xs text-gray-900 dark:text-white rounded px-2 py-2 flex-1 focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="Kore">Kore (Balanced)</option>
                                     <option value="Puck">Puck (Energetic)</option>
@@ -272,12 +266,12 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                             
                             {/* Visual Feedback for Voiceover */}
                             {isGeneratingVoice && (
-                                <div className="text-[10px] text-brand-400 animate-pulse text-center font-mono">
+                                <div className="text-[10px] text-brand-600 dark:text-brand-400 animate-pulse text-center font-mono">
                                     {generationProgress}
                                 </div>
                             )}
                             {voiceError && (
-                                <div className="text-[10px] text-red-400 text-center bg-red-900/20 p-1 rounded">
+                                <div className="text-[10px] text-red-500 dark:text-red-400 text-center bg-red-100 dark:bg-red-900/20 p-1 rounded">
                                     {voiceError}
                                 </div>
                             )}
@@ -285,15 +279,15 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                     </div>
 
                      {(hasGeneratedAudio || script.voiceoverUrl) && (
-                         <div className="bg-green-900/10 border border-green-800/50 p-2 rounded-lg animate-fade-in">
+                         <div className="bg-green-100 dark:bg-green-900/10 border border-green-200 dark:border-green-800/50 p-2 rounded-lg animate-fade-in">
                              <div className="flex items-center gap-2 mb-1">
-                                 <svg className="w-3 h-3 text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                                 <span className="text-[10px] font-bold text-green-400 uppercase">{t.voiceReady}</span>
+                                 <svg className="w-3 h-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                 <span className="text-[10px] font-bold text-green-700 dark:text-green-400 uppercase">{t.voiceReady}</span>
                              </div>
                              {script.voiceoverUrl ? (
                                 <audio controls src={script.voiceoverUrl} className="w-full h-6 opacity-90" />
                              ) : (
-                                <div className="text-[10px] text-gray-400 italic">Audio synced per frame</div>
+                                <div className="text-[10px] text-gray-500 dark:text-gray-400 italic">Audio synced per frame</div>
                              )}
                          </div>
                      )}
@@ -304,43 +298,43 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
          {/* Editable Frames List */}
          <div className="md:col-span-3 space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
              {script.frames.length === 0 ? (
-                 <div className="flex flex-col items-center justify-center h-full text-gray-500 space-y-4 border-2 border-dashed border-gray-800 rounded-xl p-10">
+                 <div className="flex flex-col items-center justify-center h-full text-gray-500 space-y-4 border-2 border-dashed border-gray-300 dark:border-gray-800 rounded-xl p-10">
                      <span className="text-4xl opacity-50">📝</span>
                      <p>{t.scriptDesc}</p>
                  </div>
              ) : (
                  script.frames.map((frame, idx) => (
-                     <div key={frame.id || idx} className="bg-gray-900/50 border border-gray-700 rounded-xl p-4 flex flex-col gap-4 relative group hover:border-brand-500/50 transition-colors">
+                     <div key={frame.id || idx} className="bg-white dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl p-4 flex flex-col gap-4 relative group hover:border-brand-500/50 transition-colors shadow-sm dark:shadow-none">
                          <div className="absolute top-2 left-2 md:left-auto md:right-2 flex gap-2 items-center">
                              {frame.audioUrl && (
-                                 <span className="text-[10px] bg-green-900/50 text-green-400 px-1.5 py-0.5 rounded border border-green-800" title="Audio generated">
+                                 <span className="text-[10px] bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded border border-green-200 dark:border-green-800" title="Audio generated">
                                      ♫
                                  </span>
                              )}
-                             <span className="text-[10px] font-mono text-gray-600">
+                             <span className="text-[10px] font-mono text-gray-500 dark:text-gray-600">
                                  #{idx + 1} • {frame.durationSeconds}s
                              </span>
                          </div>
                          
                          {/* Content Editor */}
                          <div className="flex-1">
-                             <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">{t.textContent}</label>
+                             <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase mb-1">{t.textContent}</label>
                              <textarea
                                 value={frame.content}
                                 onChange={(e) => updateFrame(idx, { content: e.target.value })}
-                                className="w-full bg-black/30 border border-gray-700 rounded-lg p-2 text-sm text-white focus:ring-1 focus:ring-brand-500 min-h-[60px]"
+                                className="w-full bg-gray-50 dark:bg-black/30 border border-gray-300 dark:border-gray-700 rounded-lg p-2 text-sm text-gray-900 dark:text-white focus:ring-1 focus:ring-brand-500 min-h-[60px]"
                                 dir={settings.language === 'he-IL' ? 'rtl' : 'ltr'}
                                 placeholder="Enter caption text..."
                              />
                          </div>
 
                          {/* Styling Controls */}
-                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end bg-black/20 p-3 rounded-lg border border-white/5">
+                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end bg-gray-50 dark:bg-black/20 p-3 rounded-lg border border-gray-200 dark:border-white/5">
                              
                              {/* Position - CLEARER BUTTONS */}
                              <div className="lg:col-span-4">
-                                 <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">{t.textPos}</label>
-                                 <div className="flex bg-gray-950 rounded-lg p-1 gap-1 border border-gray-800">
+                                 <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase mb-1">{t.textPos}</label>
+                                 <div className="flex bg-gray-200 dark:bg-gray-950 rounded-lg p-1 gap-1 border border-gray-300 dark:border-gray-800">
                                      {(['top', 'center', 'bottom'] as const).map(pos => {
                                          const isActive = (frame.styling?.position || 'bottom') === pos;
                                          return (
@@ -351,7 +345,7 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                                                     flex-1 py-1.5 px-2 rounded-md text-xs font-medium transition-all flex items-center justify-center gap-2
                                                     ${isActive 
                                                         ? 'bg-brand-600 text-white shadow-lg shadow-brand-900/50 ring-1 ring-white/20' 
-                                                        : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'
+                                                        : 'text-gray-500 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-white/5'
                                                     }
                                                 `}
                                                 title={`Align ${pos}`}
@@ -371,17 +365,17 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                                  </div>
                              </div>
 
-                             {/* Color Presets + Custom */}
+                             {/* Color Presets */}
                              <div className="lg:col-span-4">
-                                 <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">{t.textColor}</label>
+                                 <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase mb-1">{t.textColor}</label>
                                  <div className="flex items-center gap-2 flex-wrap">
                                      {COLOR_PRESETS.map(color => (
                                          <button
                                             key={color}
                                             onClick={() => updateFrameStyle(idx, { textColor: color })}
                                             className={`
-                                                w-6 h-6 rounded-full border border-gray-600 shadow-sm transition-transform hover:scale-110
-                                                ${(frame.styling?.textColor || '#ffffff') === color ? 'ring-2 ring-white ring-offset-1 ring-offset-gray-900 scale-110' : ''}
+                                                w-6 h-6 rounded-full border border-gray-300 dark:border-gray-600 shadow-sm transition-transform hover:scale-110
+                                                ${(frame.styling?.textColor || '#ffffff') === color ? 'ring-2 ring-brand-500 ring-offset-1 ring-offset-white dark:ring-offset-gray-900 scale-110' : ''}
                                             `}
                                             style={{ backgroundColor: color }}
                                             title={color}
@@ -394,7 +388,7 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                                             onChange={(e) => updateFrameStyle(idx, { textColor: e.target.value })}
                                             className="w-6 h-6 rounded-full overflow-hidden cursor-pointer opacity-0 absolute inset-0 z-10"
                                         />
-                                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-red-500 via-green-500 to-blue-500 border border-gray-600 flex items-center justify-center">
+                                        <div className="w-6 h-6 rounded-full bg-gradient-to-br from-red-500 via-green-500 to-blue-500 border border-gray-300 dark:border-gray-600 flex items-center justify-center">
                                             <span className="text-[8px] text-white font-bold">+</span>
                                         </div>
                                      </div>
@@ -403,11 +397,11 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
 
                              {/* Font Size */}
                              <div className="lg:col-span-2">
-                                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">{t.fontSize}</label>
+                                <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase mb-1">{t.fontSize}</label>
                                 <select 
                                     value={frame.styling?.fontSize || 'lg'}
                                     onChange={(e) => updateFrameStyle(idx, { fontSize: e.target.value as any })}
-                                    className="w-full bg-gray-950 border border-gray-700 text-xs text-white rounded-lg py-1.5 px-2 focus:ring-1 focus:ring-brand-500"
+                                    className="w-full bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 text-xs text-gray-900 dark:text-white rounded-lg py-1.5 px-2 focus:ring-1 focus:ring-brand-500"
                                 >
                                     <option value="sm">Small</option>
                                     <option value="md">Medium</option>
@@ -418,7 +412,7 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
 
                              {/* BG Opacity */}
                              <div className="lg:col-span-2">
-                                 <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">
+                                 <label className="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase mb-1">
                                      {t.background}
                                  </label>
                                  <div className="flex items-center gap-2">
@@ -429,15 +423,15 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                                         step="10"
                                         value={frame.styling?.bgOpacity ?? 60}
                                         onChange={(e) => updateFrameStyle(idx, { bgOpacity: parseInt(e.target.value) })}
-                                        className="w-full accent-brand-500 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                                        className="w-full accent-brand-500 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
                                      />
-                                     <span className="text-[10px] text-gray-400 w-6">{frame.styling?.bgOpacity ?? 60}%</span>
+                                     <span className="text-[10px] text-gray-500 dark:text-gray-400 w-6">{frame.styling?.bgOpacity ?? 60}%</span>
                                  </div>
                              </div>
 
                          </div>
                          
-                         <div className="text-[10px] text-gray-600 italic truncate pl-1">
+                         <div className="text-[10px] text-gray-500 dark:text-gray-600 italic truncate pl-1">
                              {t.visualCue}: <SafeRender data={frame.visualDescription} />
                          </div>
                      </div>

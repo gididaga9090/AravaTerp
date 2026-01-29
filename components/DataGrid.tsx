@@ -18,8 +18,6 @@ interface DataGridProps<T> {
 
 /**
  * Validates and safely renders lists of objects.
- * Prevents runtime crashes by filtering null/undefined items before mapping.
- * Uses function declaration to avoid TSX arrow function generic ambiguity.
  */
 export function DataGrid<T extends object>({
   data,
@@ -28,12 +26,10 @@ export function DataGrid<T extends object>({
   emptyMessage = 'No items found',
   className = ''
 }: DataGridProps<T>) {
-  // Safe validation of input array
   if (!data || !Array.isArray(data)) {
     return <div className="p-4 text-gray-500 italic text-sm">{emptyMessage}</div>;
   }
 
-  // Filter out invalid entries in the array to prevent render crashes
   const validData = data.filter(item => item !== null && item !== undefined);
 
   if (validData.length === 0) {
@@ -41,15 +37,15 @@ export function DataGrid<T extends object>({
   }
 
   return (
-    <div className={`w-full overflow-hidden border border-gray-800 rounded-lg bg-gray-900/50 ${className}`}>
+    <div className={`w-full overflow-hidden border border-gray-200 dark:border-gray-800 rounded-lg bg-white dark:bg-gray-900/50 shadow-sm dark:shadow-none ${className}`}>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-900 text-gray-400 uppercase font-medium text-xs">
+          <thead className="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 uppercase font-medium text-xs">
             <tr>
               {columns.map((col) => (
                 <th 
                   key={col.key} 
-                  className="px-4 py-3 border-b border-gray-800"
+                  className="px-4 py-3 border-b border-gray-200 dark:border-gray-800"
                   style={{ width: col.width }}
                 >
                   {col.header}
@@ -57,13 +53,13 @@ export function DataGrid<T extends object>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-800">
+          <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
             {validData.map((item, index) => {
               const rowKey = keyExtractor(item) || `row-${index}`;
               return (
-                <tr key={rowKey} className="hover:bg-gray-800/50 transition-colors">
+                <tr key={rowKey} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                   {columns.map((col) => (
-                    <td key={`${rowKey}-${col.key}`} className="px-4 py-3 text-gray-300">
+                    <td key={`${rowKey}-${col.key}`} className="px-4 py-3 text-gray-700 dark:text-gray-300">
                       <SafeRender 
                         data={col.render ? col.render(item) : (item as any)[col.key]} 
                       />

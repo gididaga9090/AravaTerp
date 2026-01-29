@@ -13,8 +13,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * ATOMIC UI: Button
- * Supports RTL via logical properties and flex-gap.
- * ENFORCED: Minimum 44px height for touch targets.
+ * Supports Light/Dark mode.
  */
 export const Button: React.FC<ButtonProps> = ({ 
   variant = 'primary', 
@@ -31,22 +30,19 @@ export const Button: React.FC<ButtonProps> = ({
   // Base styles
   const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation select-none";
   
-  // Variants
+  // Variants (Adaptive)
   const variants = {
-    primary: "bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-900/20 focus:ring-brand-500",
-    secondary: "bg-gray-800 hover:bg-gray-700 text-white border border-gray-700 focus:ring-gray-500",
-    outline: "bg-transparent border border-gray-600 text-gray-300 hover:border-gray-400 hover:text-white focus:ring-gray-500",
-    ghost: "bg-transparent text-gray-400 hover:text-white hover:bg-white/5",
-    destructive: "bg-red-900/80 hover:bg-red-800 text-red-100 border border-red-800 focus:ring-red-500"
+    primary: "bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/30 dark:shadow-brand-900/20 focus:ring-brand-500",
+    secondary: "bg-gray-100 hover:bg-gray-200 text-gray-900 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white border border-gray-200 dark:border-gray-700 focus:ring-gray-500",
+    outline: "bg-transparent border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-gray-400 hover:bg-gray-50 dark:hover:text-white dark:hover:bg-white/5 focus:ring-gray-500",
+    ghost: "bg-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5",
+    destructive: "bg-red-100 dark:bg-red-900/80 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-100 border border-red-200 dark:border-red-800 focus:ring-red-500"
   };
 
-  // Sizes - STRICT 44px MINIMUM COMPLIANCE
-  // We use min-h-[44px] to ensure compliance without strictly forcing large visuals if not desired, 
-  // but for consistency we bump the base heights to match touch guidelines.
   const sizes = {
-    sm: "h-11 px-3 text-xs gap-1.5 min-w-[44px]", // Was h-8
-    md: "h-11 px-4 text-sm gap-2 min-w-[44px]",   // Was h-10
-    lg: "h-14 px-6 text-base gap-3 min-w-[44px]"  // Was h-12
+    sm: "h-11 px-3 text-xs gap-1.5 min-w-[44px]", 
+    md: "h-11 px-4 text-sm gap-2 min-w-[44px]",   
+    lg: "h-14 px-6 text-base gap-3 min-w-[44px]"  
   };
 
   return (

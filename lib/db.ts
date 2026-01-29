@@ -19,10 +19,10 @@ let pool: Pool;
 if (process.env.NODE_ENV === 'production') {
   pool = new Pool(dbConfig);
 } else {
-  if (!global._postgresPool) {
-    global._postgresPool = new Pool(dbConfig);
+  if (!globalThis._postgresPool) {
+    globalThis._postgresPool = new Pool(dbConfig);
   }
-  pool = global._postgresPool;
+  pool = globalThis._postgresPool;
 }
 
 export const query = async <T extends any = any>(

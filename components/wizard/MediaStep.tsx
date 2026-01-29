@@ -59,18 +59,15 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
 
     setIsUploading(true);
     const newAssets: Asset[] = [];
-    const fileList = Array.from(files);
+    const fileList = Array.from(files) as File[];
 
-    // Process files sequentially to avoid freezing UI too much with large Base64 conversions
     for (const file of fileList) {
       try {
-        // Validate MIME type
         if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
           logSystemEvent('Skipped invalid file type', { name: file.name, type: file.type }, 'warn');
           continue;
         }
 
-        // Convert to Base64 for persistence in JSON export
         const base64Url = await fileToBase64(file);
         
         newAssets.push({
@@ -95,7 +92,6 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
       logSystemEvent('Local Upload: Assets added', { count: newAssets.length });
     }
     
-    // Reset input
     e.target.value = '';
     setIsUploading(false);
   }, [assets, onAssetsChange]);
@@ -108,8 +104,8 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
     <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
       <motion.div variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white">{t.mediaTitle}</h2>
-          <p className="text-sm text-gray-400 mt-1">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t.mediaTitle}</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {t.mediaDesc}
           </p>
         </div>
@@ -124,8 +120,11 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
               onChange={handleFileUpload}
             />
             <div className="
-              cursor-pointer h-10 px-4 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 
-              text-sm font-medium text-white flex items-center justify-center gap-2 transition-all
+              cursor-pointer h-10 px-4 rounded-lg 
+              bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700
+              border border-gray-200 dark:border-gray-700
+              text-sm font-medium text-gray-700 dark:text-white 
+              flex items-center justify-center gap-2 transition-all
             ">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -138,7 +137,7 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
             onClick={handleGooglePhotosConnect} 
             isLoading={isConnecting}
             variant="secondary"
-            className="flex-1 md:flex-none border-blue-900/50 bg-blue-900/20 text-blue-100 hover:bg-blue-900/40"
+            className="flex-1 md:flex-none bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-100 dark:border-blue-900/50 dark:hover:bg-blue-900/40"
             leftIcon={
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21.35,11.1H12.18V13.83H18.69C18.36,17.64 15.19,19.27 12.19,19.27C8.36,19.27 5,16.25 5,12C5,7.9 8.2,4.73 12.2,4.73C15.29,4.73 17.1,6.7 17.1,6.7L19,4.72C19,4.72 16.56,2 12.1,2C6.42,2 2.03,6.8 2.03,12C2.03,17.05 6.16,22 12.25,22C17.6,22 21.5,18.33 21.5,12.91C21.5,11.76 21.35,11.1 21.35,11.1V11.1Z" />
@@ -151,9 +150,9 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
       </motion.div>
 
       {/* Assets Grid */}
-      <motion.div variants={slideUp} className="min-h-[300px] bg-gray-900/30 rounded-xl border border-gray-800 p-6">
+      <motion.div variants={slideUp} className="min-h-[300px] bg-white dark:bg-gray-900/30 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm dark:shadow-none">
         {assets.length === 0 ? (
-          <div className="h-64 flex flex-col items-center justify-center text-gray-500 border-2 border-dashed border-gray-800 rounded-lg">
+          <div className="h-64 flex flex-col items-center justify-center text-gray-500 border-2 border-dashed border-gray-300 dark:border-gray-800 rounded-lg">
             <svg className="w-12 h-12 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -169,19 +168,19 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                className="group relative aspect-square bg-black rounded-lg overflow-hidden border border-gray-800 shadow-sm hover:border-brand-500 transition-colors"
+                className="group relative aspect-square bg-gray-100 dark:bg-black rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-500 transition-colors"
               >
                 {/* Visual Content */}
                 {asset.type === 'video' ? (
                   <video 
                     src={asset.url} 
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" 
                   />
                 ) : (
                   <img 
                     src={asset.url} 
                     alt={asset.label || 'Asset'} 
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" 
                   />
                 )}
 
@@ -189,7 +188,7 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button 
                     onClick={() => removeAsset(asset.id)}
-                    className="bg-red-900/80 hover:bg-red-700 text-white p-1.5 rounded-full backdrop-blur-sm"
+                    className="bg-red-600/90 text-white p-1.5 rounded-full backdrop-blur-sm shadow-sm"
                     title="Remove asset"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -198,11 +197,11 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
                   </button>
                 </div>
                 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-3 pt-6">
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-6">
                   <p className="text-[10px] font-medium text-white truncate">
                     <SafeRender data={asset.label} />
                   </p>
-                  <p className="text-[9px] text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                  <p className="text-[9px] text-gray-300 uppercase tracking-wider flex items-center gap-1">
                     {asset.source === 'google_photos' && (
                        <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                     )}

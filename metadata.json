@@ -1,5 +1,5 @@
 {
-  "name": " MarketGen AI Video Orchestrator 4",
-  "description": "A React 18+ platform for generating marketing videos using Gemini AI, orchestrating Google Photos and Shotstack assets with a PostgreSQL backend structure.",
+  "name": "מערכת תוכן שיווקי - אביגיל ערבה",
+  "description": "פלטפורמה ליצירת סרטוני שיווק באמצעות בינה מלאכותית, כולל ניהול נכסים, תסריטים וקריינות.",
   "requestFramePermissions": []
 }

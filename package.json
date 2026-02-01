@@ -1,5 +1,5 @@
 {
-  "name": "מערכת-תוכן-שיווקי---אביגיל-ערבה",
+  "name": "מערכת-תוכן-שיווקי---אביגיל-ערבה---גרסה-2",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,7 +14,9 @@
     "@google/genai": "^1.38.0",
     "pg": "^8.17.2",
     "framer-motion": "11.0.8",
-    "lucide-react": "0.330.0"
+    "lucide-react": "0.330.0",
+    "idb": "8.0.0",
+    "firebase": "^12.8.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

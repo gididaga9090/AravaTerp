@@ -10,14 +10,14 @@ import {
   FileJson,
   AlertTriangle,
   CloudLightning,
-  PlayCircle
+  PlayCircle,
+  HardDrive
 } from 'lucide-react';
 import { Card } from './Card';
-import { Button } from './Button'; // Imported Button
+import { Button } from './Button'; 
 import { SafeRender } from './SafeRender';
 import { slideUp, staggerContainer } from '../lib/animations';
 
-// --- Types ---
 interface HelpSectionItem {
   id: string;
   title: string;
@@ -32,10 +32,11 @@ interface HelpSectionProps {
 
 interface HelpPageProps {
   t: any;
-  onLoadTutorial: () => void; // New prop
+  onLoadTutorial: () => void; 
 }
 
-// --- Data (Hebrew Content) ---
+const MotionDiv = motion.div as any;
+
 const WIZARD_STEPS: HelpSectionItem[] = [
   {
     id: 'step1',
@@ -63,7 +64,13 @@ const WIZARD_STEPS: HelpSectionItem[] = [
   }
 ];
 
-const ADVANCED_TOPICS: HelpSectionItem[] = [
+const STORAGE_TOPICS: HelpSectionItem[] = [
+  {
+      id: 'hybrid',
+      title: 'חדש! אחסון היברידי (Hybrid Storage)',
+      content: 'המערכת פועלת במודל חכם וחסכוני: כל הטקסטים וההגדרות נשמרים בענן (Firestore) ומגובים תמיד. קבצי המדיה הכבדים נשמרים מקומית על המחשב שלך (IndexedDB) בחינם לגמרי.',
+      icon: HardDrive
+  },
   {
     id: 'gphotos',
     title: 'חיבור Google Photos',
@@ -73,21 +80,12 @@ const ADVANCED_TOPICS: HelpSectionItem[] = [
   {
     id: 'json',
     title: 'ייצוא/ייבוא JSON',
-    content: 'ניתן לשמור את כל הגדרות הפרויקט (Assets, Script, Settings) לקובץ JSON מקומי לגיבוי או להעברה בין מכשירים.',
+    content: 'ניתן לשמור את כל הגדרות הפרויקט לקובץ JSON מקומי לגיבוי מלא, כולל הפניות לקבצים. שימושי מאוד להעברת פרויקטים.',
     icon: FileJson
-  },
-  {
-    id: 'logs',
-    title: 'פתרון תקלות (Logs)',
-    content: 'נתקלתם בבעיה? לחצו על כפתור הלוגים בתחתית המסך. המערכת שומרת היסטוריה מקומית של פעולות ושגיאות (Local Storage) שניתן להוריד ולשלוח לתמיכה.',
-    icon: AlertTriangle
   }
 ];
 
-// --- Sub-Components ---
-
 const SectionRenderer: React.FC<HelpSectionProps> = ({ title, items }) => {
-  // Data Validation: Ensure items is an array
   if (!Array.isArray(items)) return null;
 
   return (
@@ -98,9 +96,7 @@ const SectionRenderer: React.FC<HelpSectionProps> = ({ title, items }) => {
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {items.map((item) => {
-          // Safety Check for Item Object
           if (!item || typeof item !== 'object') return null;
-          
           const Icon = item.icon || HelpCircle;
           
           return (
@@ -126,29 +122,26 @@ const SectionRenderer: React.FC<HelpSectionProps> = ({ title, items }) => {
   );
 };
 
-// --- Main Component ---
-
 export const HelpPage: React.FC<HelpPageProps> = ({ t, onLoadTutorial }) => {
   return (
-    <motion.div 
+    <MotionDiv 
       variants={staggerContainer} 
       initial="hidden" 
       animate="visible" 
       className="max-w-5xl mx-auto pb-20"
-      dir="rtl" // Enforce RTL for Hebrew content
+      dir="rtl" 
     >
       {/* Header */}
-      <motion.div variants={slideUp} className="mb-12 text-center md:text-start border-b border-gray-800 pb-8 flex flex-col md:flex-row justify-between items-end gap-6">
+      <MotionDiv variants={slideUp} className="mb-12 text-center md:text-start border-b border-gray-800 pb-8 flex flex-col md:flex-row justify-between items-end gap-6">
         <div>
             <div className="flex items-center gap-4 justify-center md:justify-start mb-4">
             <div className="p-3 bg-brand-600/20 text-brand-400 rounded-xl">
                 <BookOpen size={32} />
             </div>
-            <h2 className="text-3xl font-display font-bold text-white">מדריך למשתמש</h2>
+            <h2 className="text-3xl font-display font-bold text-white">מדריך למשתמש v2.1</h2>
             </div>
             <p className="text-gray-400 text-lg max-w-2xl leading-relaxed">
-            ברוכים הבאים למערכת. כאן תמצאו הסברים על כל שלב בתהליך.
-            רוצים לראות איך זה עובד? טענו את פרויקט ההדרכה האוטומטי.
+            ברוכים הבאים למערכת החדשה. כעת עם תמיכה באחסון היברידי חכם.
             </p>
         </div>
         
@@ -160,26 +153,26 @@ export const HelpPage: React.FC<HelpPageProps> = ({ t, onLoadTutorial }) => {
         >
             טען פרויקט הדרכה
         </Button>
-      </motion.div>
+      </MotionDiv>
 
       {/* Wizard Steps Section */}
-      <motion.div variants={slideUp}>
+      <MotionDiv variants={slideUp}>
         <SectionRenderer 
           title="תהליך היצירה (The Wizard)" 
           items={WIZARD_STEPS} 
         />
-      </motion.div>
+      </MotionDiv>
 
-      {/* Advanced Section */}
-      <motion.div variants={slideUp}>
+      {/* Storage & Advanced Section */}
+      <MotionDiv variants={slideUp}>
         <SectionRenderer 
-          title="מתקדם ופתרון תקלות" 
-          items={ADVANCED_TOPICS} 
+          title="ניהול מידע ואחסון (חשוב!)" 
+          items={STORAGE_TOPICS} 
         />
-      </motion.div>
+      </MotionDiv>
 
       {/* Footer / Support Hint */}
-      <motion.div variants={slideUp} className="mt-8 p-6 rounded-xl bg-gradient-to-r from-brand-900/20 to-transparent border border-brand-500/30">
+      <MotionDiv variants={slideUp} className="mt-8 p-6 rounded-xl bg-gradient-to-r from-brand-900/20 to-transparent border border-brand-500/30">
         <div className="flex items-start gap-4">
            <HelpCircle className="text-brand-400 shrink-0 mt-1" />
            <div>
@@ -189,8 +182,8 @@ export const HelpPage: React.FC<HelpPageProps> = ({ t, onLoadTutorial }) => {
               </p>
            </div>
         </div>
-      </motion.div>
+      </MotionDiv>
 
-    </motion.div>
+    </MotionDiv>
   );
 };

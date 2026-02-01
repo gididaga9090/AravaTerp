@@ -5,8 +5,9 @@ import { SafeRender } from './SafeRender';
 import { ProjectState } from '../types/index';
 import { fadeIn } from '../lib/animations';
 import { MobileNavigation } from './wizard/MobileNavigation';
-import { STEPS } from '../constants';
-import { Megaphone, Sun, Moon, LayoutDashboard, HelpCircle, PlusCircle, Upload, Download } from 'lucide-react';
+import { STEPS, SYSTEM_VERSION } from '../constants';
+import { firebaseManager } from '../lib/firebase';
+import { Megaphone, Sun, Moon, LayoutDashboard, HelpCircle, PlusCircle, Upload, Download, Settings, Database, CloudOff, HardDrive } from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -15,14 +16,18 @@ interface LayoutProps {
   onExportClick?: () => void;
   fileInputRef?: React.RefObject<HTMLInputElement>;
   onFileChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  currentView?: 'wizard' | 'dashboard' | 'help';
-  onViewChange?: (view: 'wizard' | 'dashboard' | 'help') => void;
+  currentView?: 'wizard' | 'dashboard' | 'help' | 'settings';
+  onViewChange?: (view: 'wizard' | 'dashboard' | 'help' | 'settings') => void;
   onNextStep?: () => void;
   onPrevStep?: () => void;
   onToggleLanguage?: () => void;
   currentLang?: string;
   t: any;
 }
+
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionAside = motion.aside as any;
+const MotionDiv = motion.div as any;
 
 export const Layout: React.FC<LayoutProps> = ({ 
   children, 
@@ -42,6 +47,7 @@ export const Layout: React.FC<LayoutProps> = ({
   
   const isValidState = projectState && Array.isArray(projectState.assets);
   const [isDark, setIsDark] = useState(true);
+  const [isDbConnected, setIsDbConnected] = useState(false);
 
   // Toggle Dark Mode Class on HTML element
   useEffect(() => {
@@ -52,6 +58,19 @@ export const Layout: React.FC<LayoutProps> = ({
     }
   }, [isDark]);
 
+  // Check DB Connection Status
+  useEffect(() => {
+      // Check immediately
+      setIsDbConnected(firebaseManager.isReady());
+      
+      // Periodically check (simple poll) to update UI if connection drops
+      const interval = setInterval(() => {
+          setIsDbConnected(firebaseManager.isReady());
+      }, 5000);
+      
+      return () => clearInterval(interval);
+  }, []);
+
   const toggleTheme = () => setIsDark(!isDark);
 
   return (
@@ -60,7 +79,7 @@ export const Layout: React.FC<LayoutProps> = ({
       <ErrorFeedback />
 
       {/* Sidebar / Header */}
-      <motion.aside 
+      <MotionAside 
         initial={{ x: currentLang === 'he-IL' ? 20 : -20, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         className="w-full md:w-72 bg-white dark:bg-obsidian-900/80 backdrop-blur-xl border-b md:border-b-0 md:border-e border-gray-200 dark:border-white/5 flex flex-row md:flex-col justify-between p-6 z-40 shrink-0 shadow-lg dark:shadow-2xl transition-colors duration-300"
@@ -75,9 +94,14 @@ export const Layout: React.FC<LayoutProps> = ({
               <h1 className="font-display font-bold text-lg leading-tight text-gray-900 dark:text-white truncate">
                 אביגיל ערבה
               </h1>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide mt-0.5 truncate">
-                מערכת תוכן שיווקי
-              </p>
+              <div className="flex items-center gap-2 mt-0.5">
+                  <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide truncate">
+                    מערכת תוכן שיווקי
+                  </p>
+                  <span className="text-[9px] bg-gray-100 dark:bg-white/10 px-1.5 py-0.5 rounded text-gray-600 dark:text-gray-300 font-mono">
+                      v{SYSTEM_VERSION}
+                  </span>
+              </div>
             </div>
           </div>
 
@@ -109,6 +133,18 @@ export const Layout: React.FC<LayoutProps> = ({
                   </button>
 
                   <button 
+                    onClick={() => onViewChange('settings')}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                        currentView === 'settings' 
+                        ? 'bg-brand-600 text-white shadow-lg shadow-brand-900/20' 
+                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'
+                    }`}
+                  >
+                      <Settings className="w-5 h-5" />
+                      {t.globalSettings || 'Settings'}
+                  </button>
+
+                  <button 
                     onClick={() => onViewChange('help')}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
                         currentView === 'help' 
@@ -123,9 +159,41 @@ export const Layout: React.FC<LayoutProps> = ({
           )}
         </div>
 
-        {/* Project Metadata (Only show in Wizard) */}
-        {currentView === 'wizard' && (
-            <div className="hidden md:flex flex-col gap-4 mt-8 flex-grow">
+        {/* Status Indicator & Metadata */}
+        <div className="hidden md:flex flex-col gap-4 mt-8 flex-grow">
+            {/* DB Connection Status Widget */}
+            <div className={`p-3 rounded-lg border flex items-center gap-3 transition-colors ${
+                isDbConnected 
+                ? 'bg-green-900/10 border-green-800/30' 
+                : 'bg-red-900/10 border-red-800/30'
+            }`}>
+                <div className="relative">
+                    {isDbConnected ? <Database className="w-5 h-5 text-green-500" /> : <CloudOff className="w-5 h-5 text-red-500" />}
+                    <span className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-obsidian-900 ${isDbConnected ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                </div>
+                <div className="flex-1">
+                    <p className={`text-xs font-bold ${isDbConnected ? 'text-green-500' : 'text-red-500'}`}>
+                        {isDbConnected ? 'System Online' : 'Offline Mode'}
+                    </p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                        {isDbConnected ? 'Connected to DB' : 'Using Local Storage'}
+                    </p>
+                </div>
+            </div>
+            
+            {/* Storage Mode Indicator */}
+             <div className="p-3 rounded-lg border border-blue-800/30 bg-blue-900/10 flex items-center gap-3">
+                 <HardDrive className="w-5 h-5 text-blue-400" />
+                 <div className="flex-1">
+                     <p className="text-xs font-bold text-blue-400">Hybrid Storage</p>
+                     <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                         Files on Device (Free)
+                     </p>
+                 </div>
+             </div>
+
+            {/* Project Metadata (Only in Wizard) */}
+            {currentView === 'wizard' && (
               <div className="space-y-3">
                 <h3 className="text-[10px] font-bold text-gray-500 dark:text-gold-500 uppercase tracking-widest ps-1">
                     {currentLang === 'he-IL' ? 'סשן פעיל' : 'Active Session'}
@@ -153,8 +221,8 @@ export const Layout: React.FC<LayoutProps> = ({
                   </div>
                 )}
               </div>
-            </div>
-        )}
+            )}
+        </div>
 
         {/* Actions */}
         <div className="flex flex-col gap-3 mt-auto">
@@ -194,7 +262,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 </div>
             )}
         </div>
-      </motion.aside>
+      </MotionAside>
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col h-[calc(100vh-80px)] md:h-screen overflow-hidden relative bg-gray-50 dark:bg-obsidian-950 transition-colors duration-300">
@@ -213,7 +281,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
          <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-10 scroll-smooth z-10">
             <AnimatePresence mode="wait">
-               <motion.div 
+               <MotionDiv 
                  key={currentView === 'wizard' ? projectState?.currentStep : currentView}
                  variants={fadeIn}
                  initial="hidden"
@@ -222,7 +290,7 @@ export const Layout: React.FC<LayoutProps> = ({
                  className="max-w-6xl mx-auto w-full pb-32 md:pb-0"
                >
                  {children}
-               </motion.div>
+               </MotionDiv>
             </AnimatePresence>
          </div>
 

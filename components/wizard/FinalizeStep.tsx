@@ -14,6 +14,9 @@ interface FinalizeStepProps {
   projectState: ProjectState;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 export const FinalizeStep: React.FC<FinalizeStepProps> = ({ projectState }) => {
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   
@@ -43,16 +46,16 @@ export const FinalizeStep: React.FC<FinalizeStepProps> = ({ projectState }) => {
   };
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp}>
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp}>
          <h2 className="text-2xl font-bold text-white">4. Finalize & Render</h2>
          <p className="text-sm text-gray-400 mt-1">Review your configuration and generate the final video.</p>
-      </motion.div>
+      </MotionDiv>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Summary Column */}
-        <motion.div variants={slideUp} className="lg:col-span-1 space-y-4">
+        <MotionDiv variants={slideUp} className="lg:col-span-1 space-y-4">
              <Card className="p-5 space-y-4">
                 <h3 className="font-bold text-white border-b border-gray-700 pb-2">Project Summary</h3>
                 
@@ -91,10 +94,10 @@ export const FinalizeStep: React.FC<FinalizeStepProps> = ({ projectState }) => {
                     </Button>
                 )}
              </Card>
-        </motion.div>
+        </MotionDiv>
 
         {/* Preview / Status Column */}
-        <motion.div variants={slideUp} className="lg:col-span-2">
+        <MotionDiv variants={slideUp} className="lg:col-span-2">
             <Card className="h-full min-h-[400px] flex flex-col items-center justify-center p-8 bg-black/40 border-dashed border-2 border-gray-800 relative overflow-hidden">
                 
                 {/* IDLE STATE */}
@@ -119,7 +122,7 @@ export const FinalizeStep: React.FC<FinalizeStepProps> = ({ projectState }) => {
                         
                         {/* Progress Bar */}
                         <div className="w-full bg-gray-800 rounded-full h-2.5 mt-4 overflow-hidden">
-                            <motion.div 
+                            <MotionDiv 
                                 className="bg-brand-500 h-2.5 rounded-full" 
                                 initial={{ width: 0 }}
                                 animate={{ width: `${progress}%` }}
@@ -161,8 +164,8 @@ export const FinalizeStep: React.FC<FinalizeStepProps> = ({ projectState }) => {
                 )}
 
             </Card>
-        </motion.div>
+        </MotionDiv>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };

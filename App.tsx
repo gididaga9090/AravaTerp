@@ -8,6 +8,7 @@ import { StyleStep } from './components/wizard/StyleStep';
 import { SettingsStep } from './components/wizard/SettingsStep'; 
 import { Dashboard } from './components/Dashboard'; 
 import { HelpPage } from './components/HelpPage'; 
+import { GlobalSettings } from './components/GlobalSettings'; // Imported GlobalSettings
 import { STEPS, INITIAL_PROJECT_STATE } from './constants';
 import { logSystemEvent } from './lib/logger';
 import { validateProjectData } from './lib/storage';
@@ -17,7 +18,7 @@ import { useTranslation, LanguageCode } from './lib/i18n';
 import { ProjectState, Asset } from './types/index';
 
 const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'wizard' | 'dashboard' | 'help'>('wizard');
+  const [currentView, setCurrentView] = useState<'wizard' | 'dashboard' | 'help' | 'settings'>('wizard');
   
   const { 
     state: projectState, 
@@ -278,6 +279,10 @@ const App: React.FC = () => {
 
     if (currentView === 'help') {
       return <HelpPage t={t} onLoadTutorial={handleLoadTutorial} />;
+    }
+
+    if (currentView === 'settings') {
+      return <GlobalSettings t={t} />;
     }
 
     // Default: Wizard

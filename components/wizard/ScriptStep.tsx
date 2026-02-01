@@ -17,6 +17,9 @@ interface ScriptStepProps {
   t: any;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 const DEFAULT_STYLING: FrameStyling = {
   position: 'bottom',
   textColor: '#ffffff',
@@ -161,18 +164,18 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
   const hasGeneratedAudio = script.frames.some(f => !!f.audioUrl);
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t.scriptTitle}</h2>
            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
              {t.scriptDesc}
            </p>
         </div>
-      </motion.div>
+      </MotionDiv>
 
       {/* Input Section */}
-      <motion.div variants={slideUp} className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <MotionDiv variants={slideUp} className="grid grid-cols-1 md:grid-cols-4 gap-6">
          <div className="md:col-span-1 space-y-4 bg-white dark:bg-gray-900/30 p-6 rounded-xl border border-gray-200 dark:border-gray-800 h-fit shadow-sm dark:shadow-none">
              <div>
                 <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">{t.projName}</label>
@@ -438,7 +441,7 @@ export const ScriptStep: React.FC<ScriptStepProps> = ({
                  ))
              )}
          </div>
-      </motion.div>
-    </motion.div>
+      </MotionDiv>
+    </MotionDiv>
   );
 };

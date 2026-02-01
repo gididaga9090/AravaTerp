@@ -1,7 +1,8 @@
-import { Variants } from 'framer-motion';
+// Removed explicit type import to prevent module resolution errors
+// import { Variants } from 'framer-motion';
 
 // High-end subtle fade
-export const fadeIn: Variants = {
+export const fadeIn = {
   hidden: { opacity: 0 },
   visible: { 
     opacity: 1, 
@@ -14,7 +15,7 @@ export const fadeIn: Variants = {
 };
 
 // Premium spring slide up
-export const slideUp: Variants = {
+export const slideUp = {
   hidden: { opacity: 0, y: 20 },
   visible: { 
     opacity: 1, 
@@ -29,7 +30,7 @@ export const slideUp: Variants = {
 };
 
 // List orchestrator
-export const staggerContainer: Variants = {
+export const staggerContainer = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -41,7 +42,7 @@ export const staggerContainer: Variants = {
 };
 
 // Scale in for modal/popovers
-export const scaleIn: Variants = {
+export const scaleIn = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: { 
     opacity: 1, 

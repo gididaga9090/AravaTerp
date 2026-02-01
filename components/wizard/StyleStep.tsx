@@ -12,6 +12,9 @@ interface StyleStepProps {
   t: any;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 const MUSIC_TRACKS = [
   { id: 'upbeat_tech', label: 'Upbeat Tech', genre: 'Electronic' },
   { id: 'corporate_calm', label: 'Corporate Calm', genre: 'Ambient' },
@@ -43,16 +46,16 @@ export const StyleStep: React.FC<StyleStepProps> = ({ settings, onSettingsChange
   };
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp}>
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp}>
         <h2 className="text-2xl font-bold text-white">{t.styleTitle}</h2>
         <p className="text-sm text-gray-400 mt-1">{t.styleDesc}</p>
-      </motion.div>
+      </MotionDiv>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Left Col: Settings */}
-        <motion.div variants={slideUp} className="space-y-6">
+        <MotionDiv variants={slideUp} className="space-y-6">
             
             {/* Captions Card */}
             <Card className="p-6 border-l-4 border-l-brand-500 rtl:border-l-0 rtl:border-r-4 rtl:border-r-brand-500">
@@ -87,10 +90,10 @@ export const StyleStep: React.FC<StyleStepProps> = ({ settings, onSettingsChange
                  </select>
             </Card>
 
-        </motion.div>
+        </MotionDiv>
 
         {/* Right Col: Music */}
-        <motion.div variants={slideUp}>
+        <MotionDiv variants={slideUp}>
             <Card className="p-6 h-full">
                 <div className="flex justify-between items-center mb-4">
                     <h3 className="font-bold text-lg text-white">{t.bgMusic}</h3>
@@ -158,8 +161,8 @@ export const StyleStep: React.FC<StyleStepProps> = ({ settings, onSettingsChange
                     })}
                 </div>
             </Card>
-        </motion.div>
+        </MotionDiv>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };

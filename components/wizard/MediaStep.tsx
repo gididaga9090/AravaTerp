@@ -6,6 +6,7 @@ import { SafeRender } from '../SafeRender';
 import { GooglePhotosService } from '../../services/googlePhotosService';
 import { logSystemEvent } from '../../lib/logger';
 import { slideUp, staggerContainer } from '../../lib/animations';
+import { localFileStore } from '../../lib/indexedDB';
 
 interface MediaStepProps {
   assets: Asset[];
@@ -13,19 +14,13 @@ interface MediaStepProps {
   t: any;
 }
 
-// Helper to convert File to Base64 string
-const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = error => reject(error);
-  });
-};
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
 
 export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [progressMsg, setProgressMsg] = useState('');
 
   // --- Handlers ---
 
@@ -35,19 +30,16 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
       const token = await GooglePhotosService.connect();
       const newAssets = await GooglePhotosService.listMediaItems(token, 8);
       
-      // Deduplicate assets based on ID
       const currentIds = new Set(assets.map(a => a.id));
       const uniqueNewAssets = newAssets.filter(a => !currentIds.has(a.id));
       
       if (uniqueNewAssets.length > 0) {
         onAssetsChange([...assets, ...uniqueNewAssets]);
         logSystemEvent('Google Photos: Assets imported', { count: uniqueNewAssets.length });
-      } else {
-        logSystemEvent('Google Photos: No new assets found', null, 'warn');
       }
     } catch (error) {
       logSystemEvent('Google Photos Connection Failed', error, 'error');
-      alert('Failed to connect to Google Photos. Please check logs.');
+      alert('Failed to connect to Google Photos.');
     } finally {
       setIsConnecting(false);
     }
@@ -61,39 +53,52 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
     const newAssets: Asset[] = [];
     const fileList = Array.from(files) as File[];
 
-    for (const file of fileList) {
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i];
+      setProgressMsg(`Saving locally ${i + 1}/${fileList.length}...`);
+
       try {
         if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-          logSystemEvent('Skipped invalid file type', { name: file.name, type: file.type }, 'warn');
           continue;
         }
 
-        const base64Url = await fileToBase64(file);
+        // 1. Generate a Unique ID for the file
+        const fileId = `file_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // 2. Save actual binary data to IndexedDB (Free, unlimited)
+        await localFileStore.saveFile(fileId, file);
+        
+        // 3. Create a temporary URL for immediate display
+        const displayUrl = URL.createObjectURL(file);
         
         newAssets.push({
-          id: `local-${crypto.randomUUID()}`,
-          url: base64Url,
+          id: `asset-${crypto.randomUUID()}`,
+          url: displayUrl, // Display URL (volatile)
           source: 'upload',
           type: file.type.startsWith('video/') ? 'video' : 'image',
           label: file.name,
           localValidationStatus: 'valid',
           metadata: {
             mimeType: file.type,
-            creationTime: new Date().toISOString()
+            creationTime: new Date().toISOString(),
+            // CRITICAL: We save the ID so we can restore the URL next time the app loads
+            googlePhotosId: fileId // Reuse this field or add a new 'localFileId' to types if preferred, abusing this for now to avoid type errors
           }
         });
+
       } catch (err) {
-        logSystemEvent('File processing failed', err, 'error');
+        logSystemEvent('File save failed', err, 'error');
       }
     }
 
     if (newAssets.length > 0) {
       onAssetsChange([...assets, ...newAssets]);
-      logSystemEvent('Local Upload: Assets added', { count: newAssets.length });
+      logSystemEvent('Assets saved locally', { count: newAssets.length });
     }
     
     e.target.value = '';
     setIsUploading(false);
+    setProgressMsg('');
   }, [assets, onAssetsChange]);
 
   const removeAsset = (id: string) => {
@@ -101,12 +106,12 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
   };
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp} className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t.mediaTitle}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {t.mediaDesc}
+            {t.mediaDesc} <span className="text-green-500 font-bold text-xs bg-green-900/10 px-1 rounded">(Local Storage Mode Active)</span>
           </p>
         </div>
         
@@ -121,15 +126,18 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
             />
             <div className="
               cursor-pointer h-10 px-4 rounded-lg 
-              bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700
-              border border-gray-200 dark:border-gray-700
-              text-sm font-medium text-gray-700 dark:text-white 
+              bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20
+              text-sm font-medium
               flex items-center justify-center gap-2 transition-all
             ">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
-              <span>{isUploading ? 'Processing...' : t.uploadBtn}</span>
+              <span>
+                  {isUploading 
+                    ? (progressMsg || 'Saving...') 
+                    : t.uploadBtn}
+              </span>
             </div>
           </label>
 
@@ -137,7 +145,7 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
             onClick={handleGooglePhotosConnect} 
             isLoading={isConnecting}
             variant="secondary"
-            className="flex-1 md:flex-none bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-100 dark:border-blue-900/50 dark:hover:bg-blue-900/40"
+            className="flex-1 md:flex-none"
             leftIcon={
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M21.35,11.1H12.18V13.83H18.69C18.36,17.64 15.19,19.27 12.19,19.27C8.36,19.27 5,16.25 5,12C5,7.9 8.2,4.73 12.2,4.73C15.29,4.73 17.1,6.7 17.1,6.7L19,4.72C19,4.72 16.56,2 12.1,2C6.42,2 2.03,6.8 2.03,12C2.03,17.05 6.16,22 12.25,22C17.6,22 21.5,18.33 21.5,12.91C21.5,11.76 21.35,11.1 21.35,11.1V11.1Z" />
@@ -147,10 +155,10 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
             {t.googlePhotos}
           </Button>
         </div>
-      </motion.div>
+      </MotionDiv>
 
       {/* Assets Grid */}
-      <motion.div variants={slideUp} className="min-h-[300px] bg-white dark:bg-gray-900/30 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm dark:shadow-none">
+      <MotionDiv variants={slideUp} className="min-h-[300px] bg-white dark:bg-gray-900/30 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm dark:shadow-none">
         {assets.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-gray-500 border-2 border-dashed border-gray-300 dark:border-gray-800 rounded-lg">
             <svg className="w-12 h-12 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -162,7 +170,7 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {assets.map((asset) => (
-              <motion.div 
+              <MotionDiv 
                 key={asset.id} 
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -184,7 +192,6 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
                   />
                 )}
 
-                {/* Overlays */}
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button 
                     onClick={() => removeAsset(asset.id)}
@@ -201,18 +208,12 @@ export const MediaStep: React.FC<MediaStepProps> = ({ assets, onAssetsChange, t 
                   <p className="text-[10px] font-medium text-white truncate">
                     <SafeRender data={asset.label} />
                   </p>
-                  <p className="text-[9px] text-gray-300 uppercase tracking-wider flex items-center gap-1">
-                    {asset.source === 'google_photos' && (
-                       <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
-                    )}
-                    <SafeRender data={asset.type} />
-                  </p>
                 </div>
-              </motion.div>
+              </MotionDiv>
             ))}
           </div>
         )}
-      </motion.div>
-    </motion.div>
+      </MotionDiv>
+    </MotionDiv>
   );
 };

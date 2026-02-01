@@ -6,6 +6,10 @@ interface StepIndicatorProps {
   currentStep: number;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors in this environment
+const MotionDiv = motion.div as any;
+const MotionSvg = motion.svg as any;
+
 export const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
   return (
     <nav aria-label="Project Progress" className="w-full mb-8">
@@ -20,7 +24,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => 
               {/* Connector Line */}
               {!isLast && (
                 <div className="absolute top-4 start-[50%] w-full h-0.5 bg-gray-800 -z-10" aria-hidden="true">
-                   <motion.div 
+                   <MotionDiv 
                      className="h-full bg-brand-500 origin-left"
                      initial={{ scaleX: 0 }}
                      animate={{ scaleX: isCompleted ? 1 : 0 }}
@@ -31,7 +35,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => 
 
               {/* Step Circle */}
               <div className="group relative flex flex-col items-center gap-2">
-                <motion.div
+                <MotionDiv
                     initial={false}
                     animate={{
                         backgroundColor: isCompleted ? '#0284c7' : isCurrent ? '#0f172a' : '#0f172a',
@@ -42,7 +46,7 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => 
                     className="flex h-8 w-8 items-center justify-center rounded-full border-2 z-10"
                 >
                     {isCompleted ? (
-                      <motion.svg 
+                      <MotionSvg 
                         initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
                         className="h-5 w-5 text-white" 
@@ -50,14 +54,14 @@ export const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => 
                         fill="currentColor"
                       >
                         <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
-                      </motion.svg>
+                      </MotionSvg>
                     ) : (
-                      <motion.div 
+                      <MotionDiv 
                         animate={{ opacity: isCurrent ? 1 : 0 }}
                         className="h-2.5 w-2.5 rounded-full bg-brand-500" 
                       />
                     )}
-                </motion.div>
+                </MotionDiv>
                 
                 {/* Label */}
                 <span className={`

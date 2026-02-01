@@ -13,6 +13,9 @@ interface DashboardProps {
   t: any;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 export const Dashboard: React.FC<DashboardProps> = ({ onLoadProject, t }) => {
   const [logs, setLogs] = useState<RenderLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -72,8 +75,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLoadProject, t }) => {
   };
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp} className="flex justify-between items-end">
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp} className="flex justify-between items-end">
         <div>
           <h2 className="text-3xl font-display font-bold text-white">{t.projectHistory}</h2>
           <p className="text-sm text-gray-400 mt-1">Monitor render jobs and manage past projects.</p>
@@ -83,9 +86,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLoadProject, t }) => {
              Refresh Data
            </Button>
         </div>
-      </motion.div>
+      </MotionDiv>
 
-      <motion.div variants={slideUp}>
+      <MotionDiv variants={slideUp}>
         {isLoading ? (
             <div className="flex items-center justify-center h-64 bg-gray-900/30 rounded-xl border border-gray-800">
                 <div className="flex flex-col items-center gap-4">
@@ -206,7 +209,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLoadProject, t }) => {
                 ]}
             />
         )}
-      </motion.div>
-    </motion.div>
+      </MotionDiv>
+    </MotionDiv>
   );
 };

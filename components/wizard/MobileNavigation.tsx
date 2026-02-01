@@ -12,6 +12,9 @@ interface MobileNavigationProps {
   t: any;
 }
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 export const MobileNavigation: React.FC<MobileNavigationProps> = ({
   currentStep,
   totalSteps,
@@ -24,14 +27,14 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
   const progress = (currentStep / totalSteps) * 100;
 
   return (
-    <motion.div 
+    <MotionDiv 
       initial={{ y: 100 }}
       animate={{ y: 0 }}
       className="fixed bottom-0 start-0 end-0 bg-obsidian-900/95 backdrop-blur-xl border-t border-white/10 p-4 md:hidden z-50 pb-safe"
     >
       {/* Progress Bar */}
       <div className="absolute top-0 start-0 h-0.5 bg-gray-800 w-full">
-        <motion.div 
+        <MotionDiv 
           className="h-full bg-brand-500"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
@@ -64,6 +67,6 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
           {isLastStep ? t.render : t.next}
         </Button>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };

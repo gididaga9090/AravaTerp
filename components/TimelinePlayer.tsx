@@ -11,6 +11,9 @@ const MUSIC_SOURCES: Record<string, string> = {
   'lofi_chill': 'https://cdn.pixabay.com/download/audio/2022/05/16/audio_db65dadf58.mp3?filename=chill-lofi-song-8464.mp3', 
 };
 
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
+
 // --- High Fidelity Simulation Screens ---
 // These components visually mimic the real application steps for the tutorial video.
 
@@ -48,7 +51,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
               {/* Animated Cursor Mockup */}
               <AnimatePresence>
                 {active && (
-                    <motion.div 
+                    <MotionDiv 
                         initial={{ opacity: 0, x: 50, y: 50 }}
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         transition={{ duration: 2, repeat: Infinity, repeatType: "mirror" }}
@@ -56,7 +59,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                         style={{ bottom: '20%', left: '20%' }}
                     >
                         <svg className="w-6 h-6 text-white drop-shadow-md" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2l12 11.2-5.8.5 3.3 7.3-2.2.9-3.2-7.4-4.4 4V2z"/></svg>
-                    </motion.div>
+                    </MotionDiv>
                 )}
               </AnimatePresence>
           </div>
@@ -80,7 +83,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                   </div>
                   <div className="grid grid-cols-4 gap-4">
                       {[1,2,3,4,5,6,7,8].map((i) => (
-                          <motion.div 
+                          <MotionDiv 
                             key={i}
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -93,7 +96,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                                   'from-emerald-500 to-teal-500'
                               }`} />
                               {i === 1 && <div className="absolute top-1 right-1 w-3 h-3 bg-green-500 rounded-full border border-white"></div>}
-                          </motion.div>
+                          </MotionDiv>
                       ))}
                   </div>
               </div>
@@ -121,7 +124,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                   {/* Right Panel: Script Frames */}
                   <div className="w-2/3 space-y-3">
                       {[1, 2, 3].map((i) => (
-                          <motion.div 
+                          <MotionDiv 
                             key={i}
                             initial={{ x: 20, opacity: 0 }}
                             animate={{ x: 0, opacity: 1 }}
@@ -137,7 +140,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                                       <div className="h-4 w-12 bg-gray-700 rounded-full"></div>
                                   </div>
                               </div>
-                          </motion.div>
+                          </MotionDiv>
                       ))}
                   </div>
               </div>
@@ -190,7 +193,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
       <Container stepTitle="Render & Finish" stepNum="4">
           <div className="flex items-center justify-center h-full">
               <div className="bg-black/40 border border-gray-700 rounded-2xl p-8 w-2/3 text-center backdrop-blur-sm">
-                  <motion.div 
+                  <MotionDiv 
                      animate={{ rotate: 360 }}
                      transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
                      className="w-20 h-20 rounded-full border-4 border-gray-800 border-t-brand-500 mx-auto mb-6"
@@ -199,7 +202,7 @@ const SimulationScreen: React.FC<{ type?: string, active: boolean }> = ({ type, 
                   <div className="h-2 w-16 bg-white/10 rounded mx-auto mb-6"></div>
                   
                   <div className="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
-                      <motion.div 
+                      <MotionDiv 
                          animate={{ width: ["0%", "45%", "80%", "100%"] }}
                          transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
                          className="h-full bg-gradient-to-r from-brand-600 to-purple-600"

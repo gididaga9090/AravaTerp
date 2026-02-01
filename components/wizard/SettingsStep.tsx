@@ -12,6 +12,8 @@ import { mapProjectToTimeline } from '../../lib/renderer';
 import { useRenderStatus } from '../../hooks/useRenderStatus';
 import { TimelinePlayer } from '../TimelinePlayer';
 import { PersistenceService } from '../../services/persistenceService';
+import { firebaseManager } from '../../lib/firebase';
+import { CloudLightning, CheckCircle, XCircle } from 'lucide-react';
 
 interface SettingsStepProps {
   projectState: ProjectState;
@@ -19,6 +21,9 @@ interface SettingsStepProps {
   onImportState: (newState: ProjectState) => void;
   t: any;
 }
+
+// Cast motion components to any to resolve IntrinsicAttributes type errors
+const MotionDiv = motion.div as any;
 
 export const SettingsStep: React.FC<SettingsStepProps> = ({ 
   projectState, 
@@ -31,8 +36,18 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [currentRenderLogId, setCurrentRenderLogId] = useState<string | null>(null);
   
+  // Firebase State
+  const [firebaseConfigInput, setFirebaseConfigInput] = useState('');
+  const [isFirebaseConnected, setIsFirebaseConnected] = useState(firebaseManager.isReady());
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+
   // Render Polling Hook
   const { status, progress, videoUrl, error: renderError } = useRenderStatus(activeJobId);
+
+  // Check connection on mount
+  useEffect(() => {
+      setIsFirebaseConnected(firebaseManager.isReady());
+  }, []);
 
   // When render completes, save the FULL snapshot to persistence/history
   useEffect(() => {
@@ -54,11 +69,45 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
               created_at: new Date().toISOString()
           };
           
-          // Save to persistent storage (simulated DB)
+          // Save to persistent storage (simulated DB or Firebase)
           PersistenceService.saveRenderLog(newLog);
           logSystemEvent('Render Completed & Saved to History', { logId });
       }
   }, [status, activeJobId, videoUrl, projectState, currentRenderLogId]);
+
+  // --- Handlers: Firebase ---
+
+  const handleFirebaseConnect = () => {
+      setConnectionError(null);
+      try {
+          if (!firebaseConfigInput.trim()) return;
+          
+          // Attempt to parse JSON
+          const config = JSON.parse(firebaseConfigInput);
+          
+          // Basic validation
+          if (!config.apiKey || !config.projectId) {
+              throw new Error("Invalid config: Missing apiKey or projectId.");
+          }
+          
+          const success = firebaseManager.initialize(config);
+          if (success) {
+              setIsFirebaseConnected(true);
+              setFirebaseConfigInput('');
+              alert('Firebase Connected Successfully! Project history is now synced.');
+          } else {
+              throw new Error("Initialization failed. Check console.");
+          }
+      } catch (e: any) {
+          setConnectionError(e.message || "Invalid JSON configuration.");
+      }
+  };
+
+  const handleFirebaseDisconnect = () => {
+      if (confirm('Are you sure? This will reload the app and revert to local storage.')) {
+          firebaseManager.disconnect();
+      }
+  };
 
   // --- Handlers: Settings ---
 
@@ -183,16 +232,16 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
   };
 
   return (
-    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
-      <motion.div variants={slideUp}>
+    <MotionDiv variants={staggerContainer} initial="hidden" animate="visible" className="space-y-8">
+      <MotionDiv variants={slideUp}>
         <h2 className="text-2xl font-bold text-white">{t.settingsTitle}</h2>
         <p className="text-sm text-gray-400 mt-1">{t.settingsDesc}</p>
-      </motion.div>
+      </MotionDiv>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Column 1: Configuration & Data */}
-        <motion.div variants={slideUp} className="lg:col-span-1 space-y-6">
+        <MotionDiv variants={slideUp} className="lg:col-span-1 space-y-6">
             
             {/* Global Settings */}
             <Card className="p-5 space-y-4">
@@ -225,6 +274,59 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
                         </select>
                     </div>
                 </div>
+            </Card>
+
+            {/* Cloud Connection Card */}
+            <Card className="p-5 space-y-4 border-l-4 border-l-blue-500 rtl:border-l-0 rtl:border-r-4 rtl:border-r-blue-500">
+                <div className="flex items-center gap-2 border-b border-gray-700 pb-2">
+                    <CloudLightning className="w-5 h-5 text-blue-400" />
+                    <h3 className="font-bold text-white">Firebase Sync</h3>
+                </div>
+
+                {isFirebaseConnected ? (
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2 text-green-400 bg-green-900/20 p-3 rounded-lg border border-green-800">
+                            <CheckCircle className="w-5 h-5" />
+                            <div className="flex-1">
+                                <p className="text-sm font-bold">Connected</p>
+                                <p className="text-xs opacity-70">Projects syncing to Firestore</p>
+                            </div>
+                        </div>
+                        <Button 
+                            variant="destructive" 
+                            size="sm" 
+                            onClick={handleFirebaseDisconnect}
+                            className="w-full"
+                        >
+                            Disconnect
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        <p className="text-xs text-gray-400">
+                           Paste your Firebase Config JSON below to enable cloud sync.
+                        </p>
+                        <textarea
+                            value={firebaseConfigInput}
+                            onChange={(e) => setFirebaseConfigInput(e.target.value)}
+                            className="w-full h-24 bg-black/50 border border-gray-700 rounded text-xs text-gray-300 font-mono p-2 focus:ring-1 focus:ring-blue-500"
+                            placeholder='{ "apiKey": "...", "projectId": "..." }'
+                        />
+                        {connectionError && (
+                            <div className="flex items-center gap-2 text-red-400 text-xs">
+                                <XCircle className="w-3 h-3" />
+                                {connectionError}
+                            </div>
+                        )}
+                        <Button 
+                            size="sm" 
+                            onClick={handleFirebaseConnect}
+                            className="w-full bg-blue-600 hover:bg-blue-500"
+                        >
+                            Connect Cloud
+                        </Button>
+                    </div>
+                )}
             </Card>
 
             {/* Data Management */}
@@ -268,10 +370,10 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
                     </div>
                 )}
             </Card>
-        </motion.div>
+        </MotionDiv>
 
         {/* Column 2: Render Preview & Action */}
-        <motion.div variants={slideUp} className="lg:col-span-2">
+        <MotionDiv variants={slideUp} className="lg:col-span-2">
             <Card className="h-full min-h-[400px] flex flex-col items-center justify-center p-8 bg-black/40 border-dashed border-2 border-gray-800 relative overflow-hidden">
                 
                 {/* IDLE STATE */}
@@ -310,7 +412,7 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
                         
                         {/* Progress Bar */}
                         <div className="w-full bg-gray-800 rounded-full h-2.5 mt-4 overflow-hidden">
-                            <motion.div 
+                            <MotionDiv 
                                 className="bg-brand-500 h-2.5 rounded-full" 
                                 initial={{ width: 0 }}
                                 animate={{ width: `${progress}%` }}
@@ -374,8 +476,8 @@ export const SettingsStep: React.FC<SettingsStepProps> = ({
                 )}
 
             </Card>
-        </motion.div>
+        </MotionDiv>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };
